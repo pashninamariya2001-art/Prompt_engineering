@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажер по промт-инженерингу</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bounded@5.0.0/latin-300.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bounded@5.0.0/latin-700.css">
+    <style>
+        :root {
+            --color-brand: #F45224;
+            --color-bg: #FFFFFF;
+            --color-text: #000000;
+        }
+        body {
+            font-family: 'Bounded', sans-serif;
+            font-weight: 300;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            overflow-x: hidden;
+        }
+        .font-title {
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        .font-body {
+            font-weight: 300;
+        }
+        .btn-primary {
+            background-color: var(--color-brand);
+            color: #FFFFFF;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            background-color: #ff6a3d;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(244, 82, 36, 0.3);
+        }
+        .btn-option {
+            background-color: #FAFAFA;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            color: var(--color-text);
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+        .btn-option:hover:not(:disabled) {
+            background-color: rgba(244, 82, 36, 0.05);
+            border-color: var(--color-brand);
+            transform: translateX(4px);
+        }
+        .btn-option:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        .btn-option.correct {
+            background-color: rgba(34, 197, 94, 0.1);
+            border-color: #22c55e;
+        }
+        .btn-option.incorrect {
+            background-color: rgba(239, 68, 68, 0.1);
+            border-color: #ef4444;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .progress-bar {
+            background-color: var(--color-brand);
+            transition: width 0.5s ease;
+        }
+        .feedback-box {
+            border-left: 4px solid var(--color-brand);
+            background: rgba(244, 82, 36, 0.05);
+        }
+        .rule-card {
+            background: rgba(244, 82, 36, 0.03);
+            border: 1px solid rgba(244, 82, 36, 0.15);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 bg-gray-50">
+
+    <!-- INTRO SCREEN -->
+    <div id="screen-intro" class="w-full max-w-4xl fade-in">
+        <div class="relative rounded-3xl overflow-hidden shadow-2xl border border-black/10 bg-white">
+            <div class="absolute inset-0 bg-gradient-to-br from-white via-[#F45224]/5 to-white"></div>
+            <div class="relative z-10 p-8 md:p-12 text-center">
+                <div class="inline-block mb-6 px-4 py-2 rounded-full border border-[#F45224] bg-[#F45224]/10 text-[#F45224] text-sm font-title tracking-wider uppercase">
+                    Практика
+                </div>
+                <h1 class="font-title text-4xl md:text-5xl mb-6 leading-tight text-black">
+                    Тренажер по <span class="text-[#F45224]">промт-инженерингу</span>
+                </h1>
+                <p class="font-body text-lg text-black/70 mb-8 max-w-2xl mx-auto leading-relaxed">
+                    Привет! Здесь ты проверишь свои навыки создания эффективных промтов для нейросетей. 
+                    Тебе будут предложены ситуации и варианты промтов. Выбери тот, который сработает лучше всего. 
+                    У тебя есть <span class="text-[#F45224] font-title">2 попытки</span> на каждый вопрос.
+                </p>
+
+                <div class="bg-white/80 backdrop-blur rounded-2xl p-6 mb-8 max-w-3xl mx-auto border border-black/5">
+                    <h3 class="font-title text-xl mb-4 text-black">Главные правила написания промта:</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
+                        <div class="rule-card p-4 rounded-xl">
+                            <div class="font-title text-[#F45224] mb-1">1. Роль</div>
+                            <div class="font-body text-sm text-black/70">Укажи, кем должна быть нейросеть (например, "опытный маркетолог").</div>
+                        </div>
+                        <div class="rule-card p-4 rounded-xl">
+                            <div class="font-title text-[#F45224] mb-1">2. Задача</div>
+                            <div class="font-body text-sm text-black/70">Четко сформулируй, что именно нужно сделать.</div>
+                        </div>
+                        <div class="rule-card p-4 rounded-xl">
+                            <div class="font-title text-[#F45224] mb-1">3. Контекст</div>
+                            <div class="font-body text-sm text-black/70">Дай необходимые детали или исходные данные.</div>
+                        </div>
+                        <div class="rule-card p-4 rounded-xl">
+                            <div class="font-title text-[#F45224] mb-1">4. Формат и ограничения</div>
+                            <div class="font-body text-sm text-black/70">Укажи стиль, длину, структуру ответа и чего избегать.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-4 justify-center items-center mb-8">
+                    <div class="flex items-center gap-3 text-black/60 font-body">
+                        <div class="w-10 h-10 rounded-full bg-[#F45224]/10 flex items-center justify-center text-[#F45224] font-title">6</div>
+                        <span>вопросов</span>
+                    </div>
+                    <div class="hidden md:block w-1 h-1 rounded-full bg-black/20"></div>
+                    <div class="flex items-center gap-3 text-black/60 font-body">
+                        <div class="w-10 h-10 rounded-full bg-[#F45224]/10 flex items-center justify-center text-[#F45224] font-title">2</div>
+                        <span>попытки на вопрос</span>
+                    </div>
+                    <div class="hidden md:block w-1 h-1 rounded-full bg-black/20"></div>
+                    <div class="flex items-center gap-3 text-black/60 font-body">
+                        <div class="w-10 h-10 rounded-full bg-[#F45224]/10 flex items-center justify-center text-[#F45224] font-title">60</div>
+                        <span>максимум баллов</span>
+                    </div>
+                </div>
+                <button onclick="startQuiz()" class="btn-primary font-title text-lg px-10 py-4 rounded-full uppercase tracking-wider">
+                    Начать
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="screen-quiz" class="w-full max-w-4xl hidden">
+        <div class="rounded-3xl overflow-hidden shadow-2xl border border-black/10 bg-white">
+            <!-- Header -->
+            <div class="p-6 md:p-8 border-b border-black/10 flex justify-between items-center">
+                <div class="font-body text-black/60">
+                    Вопрос <span id="q-current" class="text-[#F45224] font-title">1</span> из <span id="q-total" class="font-title text-black">6</span>
+                </div>
+                <div class="font-body text-black/60">
+                    Баллы: <span id="score-display" class="text-[#F45224] font-title">0</span>
+                </div>
+            </div>
+            <!-- Progress -->
+            <div class="w-full h-1 bg-black/5">
+                <div id="progress-bar" class="progress-bar h-full" style="width: 0%"></div>
+            </div>
+            <!-- Content -->
+            <div class="p-6 md:p-10">
+                <div id="quiz-content" class="fade-in">
+                    <div class="mb-8">
+                        <div class="text-[#F45224] font-title text-sm uppercase tracking-wider mb-3">Ситуация</div>
+                        <h2 id="q-scenario" class="font-title text-2xl md:text-3xl leading-snug text-black"></h2>
+                    </div>
+                    <div class="mb-6">
+                        <div class="text-black/60 font-body text-sm uppercase tracking-wider mb-4">Выбери правильный промт:</div>
+                        <div id="options-container" class="space-y-3">
+                            <!-- Options injected here -->
+                        </div>
+                    </div>
+                    <!-- Feedback Area -->
+                    <div id="feedback-area" class="hidden mt-6 feedback-box p-5 rounded-r-lg fade-in">
+                        <div class="flex items-start gap-4">
+                            <div id="feedback-icon" class="text-2xl"></div>
+                            <div>
+                                <div id="feedback-title" class="font-title text-lg mb-1"></div>
+                                <p id="feedback-text" class="font-body text-black/80 leading-relaxed"></p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Next Button -->
+                    <div id="next-btn-container" class="hidden mt-8 flex justify-end">
+                        <button onclick="nextQuestion()" class="btn-primary font-title px-8 py-3 rounded-full uppercase tracking-wider text-sm">
+                            Далее
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULTS SCREEN -->
+    <div id="screen-results" class="w-full max-w-4xl hidden">
+        <div class="relative rounded-3xl overflow-hidden shadow-2xl border border-black/10 bg-white">
+            <div class="absolute inset-0 bg-gradient-to-br from-white via-[#F45224]/5 to-white"></div>
+            <div class="relative z-10 p-8 md:p-16 text-center fade-in">
+                <div class="inline-block mb-6 px-4 py-2 rounded-full border border-[#F45224] bg-[#F45224]/10 text-[#F45224] text-sm font-title tracking-wider uppercase">
+                    Результаты
+                </div>
+                <h2 class="font-title text-4xl md:text-5xl mb-4 text-black">Ты набрал</h2>
+                <div class="text-7xl md:text-8xl font-title text-[#F45224] mb-4">
+                    <span id="final-score">0</span>
+                    <span class="text-3xl md:text-4xl text-black/30">/60</span>
+                </div>
+                <div id="result-message" class="font-body text-xl text-black/70 mb-10 max-w-xl mx-auto leading-relaxed"></div>
+                
+                <div id="result-details" class="text-left max-w-2xl mx-auto mb-10 space-y-3">
+                    <!-- Details injected here -->
+                </div>
+
+                <button onclick="restartQuiz()" class="btn-primary font-title text-lg px-10 py-4 rounded-full uppercase tracking-wider">
+                    Пройти заново
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                scenario: "Тебе нужно написать деловое письмо в ответ на запрос заказчика о переносе сроков проекта.",
+                options: [
+                    { text: "Действуй как аккаунт-менеджер. Напиши вежливый ответ заказчику о переносе сроков на две недели из-за технических причин, предложи компенсацию в виде скидки 5%. Тон: профессиональный, эмпатичный. Структура: приветствие, причина, решение.", correct: true, feedback: "Отлично! Промт содержит четкую роль, задачу, контекст, тон и требуемую структуру ответа." },
+                    { text: "Напиши вежливое письмо заказчику от лица аккаунт-менеджера о том, что мы вынуждены перенести сроки проекта на две недели по техническим причинам, и предложи ему в качестве компенсации скидку пять процентов, сохраняя эмпатичный тон.", correct: false, feedback: "Хорошая попытка, но здесь не задана четкая структура ответа, что может привести к хаотичному изложению мыслей нейросетью." },
+                    { text: "Составь деловой ответ для заказчика, где ты объясняешь перенос дедлайна на четырнадцать дней из-за технических сложностей, предлагаешь скидку пять процентов в качестве извинения и придерживаешься профессионального тона.", correct: false, feedback: "В этом варианте упущены важные детали формата и структуры, а также нет явного указания на роль, что снижает точность генерации." }
+                ]
+            },
+            {
+                scenario: "Тебе нужно сгенерировать изображение для презентации современного офиса.",
+                options: [
+                    { text: "Нарисуй красивую картинку современного офиса в минимализме, сделай большие панорамные окна с видом на лес, добавь мебель из светлого дерева, пусть свет будет мягким и утренним, чтобы выглядело как архитектурное фото в высоком качестве 8k.", correct: false, feedback: "Субъективные слова вроде 'красивую' и 'чтобы выглядело' снижают точность. Нейросети лучше понимают конкретные стилистические термины." },
+                    { text: "Фотореалистичное изображение, современный минималистичный офис, панорамные окна с видом на хвойный лес, мебель из светлого дуба, мягкий утренний свет, стиль архитектурной фотографии, 8k разрешение, кинематографичная композиция.", correct: true, feedback: "Идеально! Промт состоит из конкретных дескрипторов: стиль, объекты, материалы, освещение и технические параметры без субъективных оценок." },
+                    { text: "Сгенерируй изображение офиса в современном стиле минимализм, где есть огромные окна с видом на природу, стоит мебель из светлого дуба, падает мягкий утренний свет, стиль должен быть как у архитектурной фотографии с разрешением восемь к.", correct: false, feedback: "Формулировка 'стиль должен быть как у' слишком разговорная. Лучше использовать прямые указания на стиль и композицию." }
+                ]
+            },
+            {
+                scenario: "Тебе нужно, чтобы нейросеть сократила длинную статью для слайда презентации.",
+                options: [
+                    { text: "Внимательно прочитай этот длинный текст статьи и постарайся выделить из него три самых главных ключевых тезиса, при этом каждый тезис должен быть написан всего в одном предложении без лишней воды для слайда презентации.", correct: false, feedback: "Слова 'постарайся' и 'самых главных' размыты. Нейросети нужны жесткие ограничения и четкие инструкции, а не просьбы." },
+                    { text: "Сделай краткую выжимку из этой статьи, выделив три основных ключевых тезиса, причем каждый из этих тезисов должен быть сформулирован строго в одном предложении, без лишних деталей, чтобы поместиться на слайде презентации.", correct: false, feedback: "Отсутствует указание на роль и конкретный формат анализа. 'Краткая выжимка' может быть интерпретирована моделью слишком свободно." },
+                    { text: "Проанализируй предоставленный текст статьи и выдели из него ровно 3 ключевых тезиса. Каждый тезис должен быть сформулирован в одном предложении, без воды, подходящем для размещения на одном слайде презентации.", correct: true, feedback: "Точно в цель! Задано действие ('проанализируй'), точное количество ('ровно 3'), жесткое ограничение формата ('в одном предложении') и контекст использования." }
+                ]
+            },
+            {
+                scenario: "Ты хочешь узнать, как испечь вишневый пирог, и просишь об этом нейросеть.",
+                options: [
+                    { text: "Напиши подробный пошаговый рецепт приготовления вкусного вишневого пирога с хрустящей корочкой специально для новичков, обязательно укажи точные пропорции всех ингредиентов в граммах, время и температуру выпекания в духовке.", correct: false, feedback: "Субъективное слово 'вкусного' не несет полезной информации для модели. Также не указано, какие именно частые ошибки нужно предупредить." },
+                    { text: "Действуй как профессиональный кондитер. Напиши пошаговый рецепт вишневого пирога с хрустящей корочкой для новичка. Укажи точные пропорции ингредиентов в граммах, время и температуру выпекания, а также частые ошибки.", correct: true, feedback: "Превосходно! Задана экспертная роль, целевая аудитория, конкретные метрики (граммы, температура) и полезное дополнение про частые ошибки." },
+                    { text: "Составь инструкцию по выпечке вишневого пирога с хрустящей корочкой для начинающих кулинаров, где будут подробно расписаны точные пропорции ингредиентов в граммах, а также время и температура выпекания, и частые ошибки.", correct: false, feedback: "Хороший промт, но отсутствие явного указания роли ('профессиональный кондитер') может сделать тон ответа слишком сухим или энциклопедичным." }
+                ]
+            },
+            {
+                scenario: "Тебе нужно сгенерировать видео на основе статической фотографии природы.",
+                options: [
+                    { text: "Сделай анимацию из этой фотографии: пусть облака на небе плавно двигаются, ветви деревьев слегка покачиваются от ветра, а освещение мягко меняется, как будто солнце проходит за облаками, длительность видео пять секунд в кино стиле.", correct: false, feedback: "Разговорные конструкции ('пусть', 'как будто') менее эффективны, чем прямые инструкции к модели генерации видео." },
+                    { text: "Анимируй предоставленное фото: добавь плавное движение облаков на небе, легкое покачивание ветвей деревьев на ветру и мягкое изменение освещения, имитирующее проход солнца за облаками. Длительность 5 секунд, стиль кинематографичный.", correct: true, feedback: "Отлично! Промт содержит прямой глагол-действие, список конкретных анимационных изменений, тайминг и стилистический тег." },
+                    { text: "Преврати это фото в видео: добавь плавное движение облаков по небу, легкое покачивание веток деревьев от ветра и мягкое изменение света, имитирующее движение солнца за тучами, длина ролика пять секунд, кинематографичный стиль.", correct: false, feedback: "Синонимичные замены ('преврати', 'длина ролика') не меняют сути, но формулировки в правильном ответе более стандартизированы для видеомоделей." }
+                ]
+            },
+            {
+                scenario: "Тебе нужно проверить свой текст на ошибки перед публикацией.",
+                options: [
+                    { text: "Выступи в роли профессионального редактора. Проверь предоставленный текст на орфографические, пунктуационные и стилистические ошибки. Выдай результат в виде таблицы: исходный фрагмент, исправленный вариант и краткое объяснение правила.", correct: true, feedback: "Идеально! Задана роль, исчерпывающий список типов проверок и строгий формат вывода (таблица с конкретными колонками)." },
+                    { text: "Проверь этот текст на наличие орфографических, пунктуационных и стилистических ошибок, как это сделал бы профессиональный редактор, и оформи результат в виде удобной таблицы, где будет исходный фрагмент, исправленный вариант и правило.", correct: false, feedback: "Фраза 'как это сделал бы' слабее прямого назначения роли ('Выступи в роли'). Также слово 'удобной' субъективно и не добавляет инструкций." },
+                    { text: "Действуй как опытный редактор и проверь данный текст на орфографические, пунктуационные и стилистические ошибки, а затем представь результат в формате таблицы с колонками: исходный фрагмент, исправленный вариант и объяснение правила.", correct: false, feedback: "Почти верно, но формулировка 'представь результат в формате таблицы с колонками' чуть более многословна и менее директивна, чем 'Выдай результат в виде таблицы'." }
+                ]
+            }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+        let attempts = 0;
+        let answered = false;
+        let results = [];
+
+        function startQuiz() {
+            document.getElementById('screen-intro').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            document.getElementById('q-total').textContent = questions.length;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answered = false;
+            attempts = 0;
+            const q = questions[currentQ];
+            
+            document.getElementById('q-current').textContent = currentQ + 1;
+            document.getElementById('q-scenario').textContent = q.scenario;
+            document.getElementById('feedback-area').classList.add('hidden');
+            document.getElementById('next-btn-container').classList.add('hidden');
+            
+            const progress = ((currentQ) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            // Shuffle options for randomness
+            const shuffledOptions = q.options.map((opt, idx) => ({...opt, originalIdx: idx})).sort(() => Math.random() - 0.5);
+            
+            shuffledOptions.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-option w-full p-5 rounded-xl font-body text-sm md:text-base leading-relaxed';
+                btn.innerHTML = `<span class="text-[#F45224] font-title mr-3">${String.fromCharCode(65 + idx)}.</span> ${opt.text}`;
+                btn.onclick = () => handleAnswer(opt.correct, opt.feedback, btn);
+                container.appendChild(btn);
+            });
+
+            const content = document.getElementById('quiz-content');
+            content.classList.remove('fade-in');
+            void content.offsetWidth;
+            content.classList.add('fade-in');
+        }
+
+        function handleAnswer(isCorrect, feedbackText, btn) {
+            if (answered) return;
+            
+            const allBtns = document.querySelectorAll('#options-container button');
+
+            if (isCorrect) {
+                answered = true;
+                btn.classList.add('correct');
+                const points = attempts === 0 ? 10 : 5;
+                score += points;
+                document.getElementById('score-display').textContent = score;
+                
+                showFeedback(true, `+${points} баллов! `, feedbackText);
+                results.push({ q: currentQ, status: 'correct', attempts: attempts + 1 });
+                
+                allBtns.forEach(b => b.disabled = true);
+                document.getElementById('next-btn-container').classList.remove('hidden');
+            } else {
+                attempts++;
+                btn.classList.add('incorrect');
+                btn.disabled = true;
+                
+                if (attempts >= 2) {
+                    answered = true;
+                    
+                    // Highlight correct answer
+                    const q = questions[currentQ];
+                    allBtns.forEach(b => {
+                        const btnText = b.innerText.substring(3); // Remove "A. "
+                        const correctOpt = q.options.find(opt => opt.correct && opt.text === btnText);
+                        if (correctOpt) {
+                            b.classList.add('correct');
+                        }
+                        b.disabled = true;
+                    });
+
+                    showFeedback(false, 'Попытки исчерпаны. ', feedbackText);
+                    results.push({ q: currentQ, status: 'wrong', attempts: 2 });
+                    document.getElementById('next-btn-container').classList.remove('hidden');
+                } else {
+                    showFeedback(false, 'Не совсем. ', feedbackText + ' Попробуй еще раз.');
+                }
+            }
+        }
+
+        function showFeedback(isSuccess, title, text) {
+            const area = document.getElementById('feedback-area');
+            const icon = document.getElementById('feedback-icon');
+            const titleEl = document.getElementById('feedback-title');
+            const textEl = document.getElementById('feedback-text');
+            
+            area.classList.remove('hidden');
+            icon.textContent = isSuccess ? '✓' : '✗';
+            icon.style.color = isSuccess ? '#22c55e' : '#ef4444';
+            titleEl.textContent = title;
+            titleEl.style.color = isSuccess ? '#22c55e' : '#ef4444';
+            textEl.textContent = text;
+
+            area.classList.remove('fade-in');
+            void area.offsetWidth;
+            area.classList.add('fade-in');
+        }
+
+        function nextQuestion() {
+            currentQ++;
+            if (currentQ < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-results').classList.remove('hidden');
+            document.getElementById('final-score').textContent = score;
+            
+            const maxScore = questions.length * 10;
+            const percent = score / maxScore;
+            let message = '';
+            
+            if (percent === 1) {
+                message = "Идеально! Ты настоящий мастер промт-инженеринга. Нейросети будут понимать тебя с полуслова.";
+            } else if (percent >= 0.7) {
+                message = "Отличный результат! Ты хорошо понимаешь принципы составления промтов. Еще немного практики — и будет безупречно.";
+            } else if (percent >= 0.4) {
+                message = "Неплохо, но есть куда расти. Помни: чем конкретнее и детальнее запрос (роль, задача, формат), тем лучше результат.";
+            } else {
+                message = "Похоже, тема промт-инженеринга еще требует внимания. Не расстраивайся — вернись к материалам курса и пройди тренажер еще раз.";
+            }
+            
+            document.getElementById('result-message').textContent = message;
+
+            const detailsContainer = document.getElementById('result-details');
+            detailsContainer.innerHTML = '';
+            results.forEach((r, i) => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between p-4 rounded-xl bg-gray-50 border border-black/5';
+                let statusText = r.status === 'correct' ? 
+                    `<span class="text-green-600 font-title">Верно${r.attempts > 1 ? ' (со 2-й попытки)' : ''}</span>` : 
+                    `<span class="text-red-500 font-title">Неверно</span>`;
+                div.innerHTML = `
+                    <span class="font-body text-black/70">Вопрос ${i + 1}</span>
+                    ${statusText}
+                `;
+                detailsContainer.appendChild(div);
+            });
+        }
+
+        function restartQuiz() {
+            currentQ = 0;
+            score = 0;
+            attempts = 0;
+            answered = false;
+            results = [];
+            document.getElementById('score-display').textContent = '0';
+            document.getElementById('screen-results').classList.add('hidden');
+            document.getElementById('screen-intro').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
